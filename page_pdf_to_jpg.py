@@ -1,5 +1,9 @@
 import tkinter as tk
-
+from base import (
+    load_icon, 
+    UPLOAD_ICON_SIZE,
+    UPLOAD_HEIGHT
+)
 
 def create_rounded_rectangle(canvas_widget, x1, y1, x2, y2, radius=18, **kwargs):
     radius = max(0, min(radius, (x2 - x1) // 2, (y2 - y1) // 2))
@@ -20,10 +24,12 @@ def create_rounded_rectangle(canvas_widget, x1, y1, x2, y2, radius=18, **kwargs)
     return canvas_widget.create_polygon(points, smooth=True, splinesteps=36, **kwargs)
 
 
-def create_page_pdf_to_jpg(parent, icon_upload, upload_height=200):
+def create_page_pdf_to_jpg(parent):
     page = tk.Frame(parent, bg="#f8fafc")
 
-    upload_frame = tk.Frame(page, bg="#f8fbff", height=upload_height)
+    icon_upload = load_icon("images/icon_upload.png", UPLOAD_ICON_SIZE)
+
+    upload_frame = tk.Frame(page, bg="#f8fbff", height=UPLOAD_HEIGHT)
     upload_frame.pack(fill="x", padx=18, pady=18)
     upload_frame.pack_propagate(False)
 

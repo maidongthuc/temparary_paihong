@@ -1,6 +1,18 @@
 import tkinter as tk
 from PIL import Image, ImageTk
 
+from base import (
+    load_icon, 
+    SIDEBAR_WIDTH, 
+    SIDEBAR_COLLAPSED_WIDTH, 
+    UPLOAD_HEIGHT, 
+    UPLOAD_ICON_SIZE, 
+    MENU_ICON_SIZE, 
+    SIDEBAR_BG, 
+    SIDEBAR_HOVER_BG, 
+    SIDEBAR_PRESS_BG, 
+    SIDEBAR_SELECTED_BG
+)
 from page_computer_use import create_page_computer_use
 from page_pdf_to_jpg import create_page_pdf_to_jpg
 
@@ -9,26 +21,12 @@ root.title("File Uploader")
 root.geometry("1300x650")
 root.configure(bg="#f8fafc")
 
-SIDEBAR_WIDTH = 220
-SIDEBAR_COLLAPSED_WIDTH = 88
-UPLOAD_HEIGHT = 200
-UPLOAD_ICON_SIZE = 64
-MENU_ICON_SIZE = 24
-SIDEBAR_BG = "white"
-SIDEBAR_HOVER_BG = "#f3f4f6"
-SIDEBAR_PRESS_BG = "#e5e7eb"
-SIDEBAR_SELECTED_BG = "#f3f4f6"
+
 
 sidebar_expanded = True
 pages = {}
 page_buttons = {}
 current_page = None
-
-
-def load_icon(path, target_size):
-    image = Image.open(path).convert("RGBA")
-    image.thumbnail((target_size, target_size), Image.Resampling.LANCZOS)
-    return ImageTk.PhotoImage(image)
 
 
 def bind_sidebar_hover(button):
@@ -111,10 +109,9 @@ def update_sidebar_selection():
         button.config(bg=SIDEBAR_SELECTED_BG if is_selected else SIDEBAR_BG)
 
 
-icon_upload = load_icon(r"images\icon_upload.png", UPLOAD_ICON_SIZE)
-icon_sidebar = load_icon(r"images\icon_sidebar.png", MENU_ICON_SIZE)
-icon_pdf = load_icon(r"images\icon_pdf.png", MENU_ICON_SIZE)
-icon_computer = load_icon(r"images\icon_computer.png", MENU_ICON_SIZE)
+icon_sidebar = load_icon("images/icon_sidebar.png", MENU_ICON_SIZE)
+icon_pdf = load_icon("images/icon_pdf.png", MENU_ICON_SIZE)
+icon_computer = load_icon("images/icon_computer.png", MENU_ICON_SIZE)
 
 main_container = tk.Frame(root, bg="#f8fafc")
 main_container.pack(fill="both", expand=True)
@@ -188,7 +185,7 @@ page_buttons = {
 content_frame = tk.Frame(main_container, bg="#f8fafc")
 content_frame.pack(side="left", fill="both", expand=True)
 
-pages["pdf_to_jpg"] = create_page_pdf_to_jpg(content_frame, icon_upload, UPLOAD_HEIGHT)
+pages["pdf_to_jpg"] = create_page_pdf_to_jpg(content_frame)
 pages["computer_use"] = create_page_computer_use(content_frame)
 
 show_page("pdf_to_jpg")
