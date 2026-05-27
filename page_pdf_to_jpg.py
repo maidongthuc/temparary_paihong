@@ -1,7 +1,5 @@
 import tkinter as tk
 from tkinter import filedialog
-import platform
-import subprocess
 from base import (
     load_icon,
     UPLOAD_ICON_SIZE,
@@ -41,65 +39,14 @@ def create_page_pdf_to_jpg(parent):
     canvas = tk.Canvas(upload_frame, bg="#f8fbff", highlightthickness=0)
     canvas.pack(fill="both", expand=True)
 
-    def choose_file_native():
-        system_name = platform.system().lower()
-
-        if system_name == "windows":
-            ps_script = (
-                "Add-Type -AssemblyName System.Windows.Forms; "
-                "$dlg = New-Object System.Windows.Forms.OpenFileDialog; "
-                "$dlg.Title = 'Choose PDF file'; "
-                "$dlg.Filter = 'PDF files (*.pdf)|*.pdf|All files (*.*)|*.*'; "
-                "if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { "
-                "Write-Output $dlg.FileName }"
-            )
-            result = subprocess.run(
-                ["powershell", "-NoProfile", "-Command", ps_script],
-                capture_output=True,
-                text=True,
-                check=False
-            )
-            selected = result.stdout.strip()
-            if selected:
-                return selected
-
-        if system_name == "linux":
-            zenity_result = subprocess.run(
-                [
-                    "zenity",
-                    "--file-selection",
-                    "--title=Choose PDF file",
-                    "--file-filter=PDF files | *.pdf",
-                    "--file-filter=All files | *",
-                ],
-                capture_output=True,
-                text=True,
-                check=False
-            )
-            selected = zenity_result.stdout.strip()
-            if zenity_result.returncode == 0 and selected:
-                return selected
-
-            kdialog_result = subprocess.run(
-                ["kdialog", "--getopenfilename", ".", "*.pdf|PDF files"],
-                capture_output=True,
-                text=True,
-                check=False
-            )
-            selected = kdialog_result.stdout.strip()
-            if kdialog_result.returncode == 0 and selected:
-                return selected
-
-        return filedialog.askopenfilename(
-            title="Choose PDF file",
-            filetypes=[("PDF files", "*.pdf"), ("All files", "*.*")]
-        )
-
     def show_path_of_file(path_of_file):
         path_var.set(path_of_file if path_of_file else "path_of_file")
 
     def choose_file(_event=None):
-        selected_path = choose_file_native()
+        selected_path = filedialog.askopenfilename(
+            title="Choose PDF file",
+            filetypes=[("PDF files", "*.pdf"), ("All files", "*.*")]
+        )
         if selected_path:
             show_path_of_file(selected_path)
 
