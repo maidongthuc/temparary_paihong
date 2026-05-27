@@ -1,9 +1,13 @@
 import tkinter as tk
+from tkinter import filedialog
+import platform
+import subprocess
 from base import (
-    load_icon, 
+    load_icon,
     UPLOAD_ICON_SIZE,
     UPLOAD_HEIGHT
 )
+
 
 def create_rounded_rectangle(canvas_widget, x1, y1, x2, y2, radius=18, **kwargs):
     radius = max(0, min(radius, (x2 - x1) // 2, (y2 - y1) // 2))
@@ -26,6 +30,7 @@ def create_rounded_rectangle(canvas_widget, x1, y1, x2, y2, radius=18, **kwargs)
 
 def create_page_pdf_to_jpg(parent):
     page = tk.Frame(parent, bg="#f8fafc")
+    path_var = tk.StringVar(value="path_of_file")
 
     icon_upload = load_icon("images/icon_upload.png", UPLOAD_ICON_SIZE)
 
@@ -35,6 +40,68 @@ def create_page_pdf_to_jpg(parent):
 
     canvas = tk.Canvas(upload_frame, bg="#f8fbff", highlightthickness=0)
     canvas.pack(fill="both", expand=True)
+
+    def choose_file_native():
+        system_name = platform.system().lower()
+
+        if system_name == "windows":
+            ps_script = (
+                "Add-Type -AssemblyName System.Windows.Forms; "
+                "$dlg = New-Object System.Windows.Forms.OpenFileDialog; "
+                "$dlg.Title = 'Choose PDF file'; "
+                "$dlg.Filter = 'PDF files (*.pdf)|*.pdf|All files (*.*)|*.*'; "
+                "if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { "
+                "Write-Output $dlg.FileName }"
+            )
+            result = subprocess.run(
+                ["powershell", "-NoProfile", "-Command", ps_script],
+                capture_output=True,
+                text=True,
+                check=False
+            )
+            selected = result.stdout.strip()
+            if selected:
+                return selected
+
+        if system_name == "linux":
+            zenity_result = subprocess.run(
+                [
+                    "zenity",
+                    "--file-selection",
+                    "--title=Choose PDF file",
+                    "--file-filter=PDF files | *.pdf",
+                    "--file-filter=All files | *",
+                ],
+                capture_output=True,
+                text=True,
+                check=False
+            )
+            selected = zenity_result.stdout.strip()
+            if zenity_result.returncode == 0 and selected:
+                return selected
+
+            kdialog_result = subprocess.run(
+                ["kdialog", "--getopenfilename", ".", "*.pdf|PDF files"],
+                capture_output=True,
+                text=True,
+                check=False
+            )
+            selected = kdialog_result.stdout.strip()
+            if kdialog_result.returncode == 0 and selected:
+                return selected
+
+        return filedialog.askopenfilename(
+            title="Choose PDF file",
+            filetypes=[("PDF files", "*.pdf"), ("All files", "*.*")]
+        )
+
+    def show_path_of_file(path_of_file):
+        path_var.set(path_of_file if path_of_file else "path_of_file")
+
+    def choose_file(_event=None):
+        selected_path = choose_file_native()
+        if selected_path:
+            show_path_of_file(selected_path)
 
     def draw_ui(event=None):
         canvas.delete("all")
@@ -79,5 +146,15 @@ def create_page_pdf_to_jpg(parent):
         )
 
     canvas.bind("<Configure>", draw_ui)
+    canvas.bind("<Button-1>", choose_file)
+
+    label = tk.Label(
+        page,
+        textvariable=path_var,
+        bg="#f8fafc",
+        fg="#111827",
+        font=("Segoe UI", 18, "bold")
+    )
+    label.pack(fill="x", padx=18)
 
     return page
