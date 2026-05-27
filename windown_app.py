@@ -1,5 +1,6 @@
 import tkinter as tk
 from PIL import Image, ImageTk
+from tkinterdnd2 import TkinterDnD
 
 from base import (
     load_icon, 
@@ -16,7 +17,7 @@ from base import (
 from page_computer_use import create_page_computer_use
 from page_pdf_to_jpg import create_page_pdf_to_jpg
 
-root = tk.Tk()
+root = TkinterDnD.Tk() if TkinterDnD else tk.Tk()
 root.title("File Uploader")
 root.geometry("1300x650")
 root.configure(bg="#f8fafc")
